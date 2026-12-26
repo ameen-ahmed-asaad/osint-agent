@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OSINT Intelligence Agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">OSINT Intelligence Agent <span class="tag">self-audit &amp; authorised use</span></div>
+  <div class="status" id="llm-status">checking model…</div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <button class="primary wide" id="new-btn">+ New investigation</button>
+    <input id="history-filter" class="search" placeholder="Search investigations…">
+    <ul id="history" class="history"></ul>
+    <div class="side-foot">
+      <button class="ghost small" id="purge-btn">Apply retention policy</button>
+      <button class="ghost small" id="providers-btn">Providers</button>
+    </div>
+  </aside>
+
+  <main class="center">
+    <div id="empty" class="empty">
+      <h2>Start an investigation</h2>
+      <p>Add identifiers you own or are authorised to research (email, username, domain, phone).
+        Every query is limited to those identifiers and logged.</p>
+      <button class="primary" id="empty-new">+ New investigation</button>
+    </div>
+    <section id="workspace" class="hidden">
+      <div class="inv-head">
+        <div>
+          <h2 id="inv-title"></h2>
+          <div id="inv-meta" class="muted"></div>
+        </div>
+        <div class="actions">
+          <button id="run-all">Run all sources</button>
+          <button id="summary-btn">AI summary</button>
+          <select id="export-fmt"><option value="md">Markdown</option><option value="json">JSON</option><option value="csv">CSV</option></select>
+          <button id="export-btn">Export</button>
+          <button class="danger" id="delete-btn">Delete</button>
+        </div>
+      </div>
+      <div id="stats" class="stats"></div>
+      <div id="chat" class="chat"></div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" dir="auto" autocomplete="off" placeholder="Ask the agent, e.g. “Check my email exposure and summarise what I should fix”">
+        <button class="primary" type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <aside class="panel" id="panel">
+    <nav class="tabs">
+      <button data-tab="evidence" class="active">Evidence</button>
+      <button data-tab="sources">Sources</button>
+      <button data-tab="graph">Graph</button>
+      <button data-tab="conflicts">Conflicts</button>
+    </nav>
+    <div class="tab-body">
+      <div id="tab-evidence">
+        <div class="filters">
+          <select id="f-status"><option value="">All statuses</option><option>verified</option><option>unverified</option><option>info</option></select>
+          <select id="f-cat"><option value="">All categories</option></select>
+          <label class="chk"><input type="checkbox" id="f-neg"> show negatives</label>
+        </div>
+        <div id="evidence"></div>
+      </div>
+      <div id="tab-sources" class="hidden"></div>
+      <div id="tab-graph" class="hidden"><svg id="graph" viewBox="0 0 600 520"></svg><div class="legend" id="graph-legend"></div></div>
+      <div id="tab-conflicts" class="hidden"></div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="new-dialog">
+  <form id="new-form" method="dialog">
+    <h3>New investigation</h3>
+    <label>Title <input name="title" required maxlength="200" placeholder="My digital footprint audit"></label>
+    <label>Basis
+      <select name="subject_basis" id="basis"></select>
+    </label>
+    <label>Authorisation note <textarea name="authorization_note" rows="2" maxlength="2000"
+      placeholder="Required for authorised engagements: who granted permission, when, and the scope."></textarea></label>
+    <fieldset>
+      <legend>Identifiers</legend>
+      <div id="ident-rows"></div>
+      <button type="button" class="ghost small" id="add-ident">+ add identifier</button>
+    </fieldset>
+    <fieldset>
+      <legend>Data sources (each receives the identifier)</legend>
+      <div id="conn-list" class="conn-list"></div>
+    </fieldset>
+    <label class="chk"><input type="checkbox" name="llm_allowed"> Allow sending these identifiers and findings to the AI model (Tera API) for analysis</label>
+    <label class="chk"><input type="checkbox" name="attestation" required> I confirm I own these identifiers or have documented permission to research them, and I will not use this to locate, track or harass anyone.</label>
+    <div id="new-error" class="error"></div>
+    <div class="dialog-actions">
+      <button type="button" class="ghost" id="new-cancel">Cancel</button>
+      <button type="submit" class="primary" id="new-submit">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="providers-dialog">
+  <h3>Intelligence providers</h3>
+  <div id="providers"></div>
+  <div class="dialog-actions"><button class="ghost" id="providers-close">Close</button></div>
+</dialog>
+
+<script src="/static/graph.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
